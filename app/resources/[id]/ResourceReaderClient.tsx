@@ -734,51 +734,53 @@ export default function ResourceReaderClient({
           </div>
         )}
 
-        {/* Metadata Tab */}
-        {activeTab === "details" && (
-          <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xs">
-            <h3 className="text-lg font-bold text-[#0C3B2E] mb-4">
-              Course &amp; Material Details
-            </h3>
+        {/* Metadata Tab (always present in SSR DOM for search engine indexing; visibility toggled via CSS) */}
+        <div
+          className={`bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-8 shadow-xs ${
+            activeTab === "details" ? "block" : "hidden"
+          }`}
+        >
+          <h2 className="text-lg font-bold text-[#0C3B2E] mb-4">
+            Course &amp; Material Details
+          </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Course</div>
-                <div className="text-sm font-extrabold text-brand-forest mt-1">
-                  {resource.courseCode} — {courseMeta.title}
-                </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-2">
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Course</div>
+              <div className="text-sm font-extrabold text-brand-forest mt-1">
+                {resource.courseCode} — {courseMeta.title}
               </div>
+            </div>
 
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Department</div>
-                <div className="text-sm font-bold text-slate-900 mt-1">{resource.department}</div>
-              </div>
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Department</div>
+              <div className="text-sm font-bold text-slate-900 mt-1">{resource.department}</div>
+            </div>
 
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Academic Level</div>
-                <div className="text-sm font-extrabold text-slate-900 mt-1">{resource.level}</div>
-              </div>
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Academic Level</div>
+              <div className="text-sm font-extrabold text-slate-900 mt-1">{resource.level}</div>
+            </div>
 
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Semester</div>
-                <div className="text-sm font-bold text-slate-900 mt-1">{resource.semester}</div>
-              </div>
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Semester</div>
+              <div className="text-sm font-bold text-slate-900 mt-1">{resource.semester}</div>
+            </div>
 
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Category</div>
-                <div className="text-sm font-bold text-slate-900 mt-1">{resource.type}</div>
-              </div>
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Category</div>
+              <div className="text-sm font-bold text-slate-900 mt-1">{resource.type}</div>
+            </div>
 
-              <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Verification</div>
-                <div className="text-sm font-bold text-brand-emerald mt-1 inline-flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Faculty Approved</span>
-                </div>
+            <div className="p-4 rounded-2xl bg-surface-subtle border border-slate-200/70">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Verification</div>
+              <div className="text-sm font-bold text-brand-emerald mt-1 inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Faculty Approved</span>
               </div>
             </div>
           </div>
-        )}
+        </div>
       </main>
 
       {showAiStudyCompanion && (

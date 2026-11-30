@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getApprovedResourcesForSitemap } from "@/lib/db";
+import { DEPARTMENT_DETAILS } from "@/lib/departments";
 
 export const revalidate = 3600;
 
@@ -15,6 +16,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = resolveBaseUrl();
   const now = new Date();
 
+  const departmentEntries: MetadataRoute.Sitemap = DEPARTMENT_DETAILS.map((dept) => ({
+    url: `${baseUrl}/resources?dept=${encodeURIComponent(dept.slug)}`,
+    lastModified: now,
+    changeFrequency: "daily",
+    priority: 0.85,
+  }));
+
   const staticEntries: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
@@ -28,10 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "hourly",
       priority: 0.9,
     },
+    ...departmentEntries,
   ];
 
   try {
-    const approved = await getApprovedResourcesForSitemap(5000);
+    const approved = await getApprovedResourcesForSitemap(50000);
     const resourceEntries: MetadataRoute.Sitemap = approved.map((item) => ({
       url: `${baseUrl}/resources/${encodeURIComponent(item.id)}`,
       lastModified: item.createdAt ? new Date(item.createdAt) : now,

@@ -1178,11 +1178,12 @@ export async function findDuplicateSubmissionByYoutubeId(
 /**
  * Lightweight projection for `app/sitemap.ts` so sitemap generation never fetches
  * full submission rows or fails on oversized catalogs.
+ * Supports up to the standard 50,000 URL XML sitemap ceiling.
  */
 export async function getApprovedResourcesForSitemap(
-  limit: number = 5000
+  limit: number = 50000
 ): Promise<Array<{ id: string; createdAt: string }>> {
-  const safeLimit = Math.min(Math.max(1, limit), 10000);
+  const safeLimit = Math.min(Math.max(1, limit), 50000);
 
   if (isDevMemoryMode()) {
     return devStore.submissions

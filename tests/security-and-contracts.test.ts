@@ -769,6 +769,12 @@ test("Expanded FUOYE course registry covers all 5 departments and 100L–500L le
 test("SEO robots and sitemap routes expose public catalog and protect private paths", async () => {
   const { default: robots } = await import("@/app/robots");
   const { default: sitemap } = await import("@/app/sitemap");
+  const {
+    buildCatalogMetadata,
+    buildResourcePageMetadata,
+    buildHomeJsonLd,
+    buildResourceJsonLd,
+  } = await import("@/lib/seo");
 
   const r = robots();
   const rules = Array.isArray(r.rules) ? r.rules : [r.rules];
@@ -780,8 +786,55 @@ test("SEO robots and sitemap routes expose public catalog and protect private pa
   assert.ok(typeof r.sitemap === "string" && r.sitemap.endsWith("/sitemap.xml"));
 
   const entries = await sitemap();
-  assert.ok(entries.length >= 2);
+  assert.ok(entries.length >= 7);
   assert.ok(entries.some((e) => e.url.endsWith("/resources")));
+  assert.ok(entries.some((e) => e.url.includes("/resources?dept=civil")));
+
+  // Catalog metadata produces department-specific canonical & title
+  const civilMeta = buildCatalogMetadata({ dept: "civil" });
+  assert.match(String(civilMeta.title), /Civil Engineering/i);
+  assert.equal(civilMeta.alternates?.canonical, "/resources?dept=civil");
+
+  // Search query permutations are marked noindex, follow
+  const searchMeta = buildCatalogMetadata({ search: "thermodynamics" });
+  assert.deepEqual(searchMeta.robots, { index: false, follow: true });
+
+  // Non-existent resource metadata sets robots noindex and avoids duplicate title suffix
+  const missingMeta = buildResourcePageMetadata(null);
+  assert.deepEqual(missingMeta.robots, { index: false, follow: true });
+
+  // Approved resource metadata avoids double brand suffix and sets canonical URL
+  const approvedMeta = buildResourcePageMetadata({
+    id: "sub_seo_1",
+    title: "Fluid Mechanics Handout",
+    courseCode: "MEE 303",
+    department: "Mechanical Engineering",
+    level: "300L",
+    semester: "First Semester",
+    type: "Lecture Note",
+    medium: "PDF",
+    status: "APPROVED",
+  });
+  assert.equal(approvedMeta.title, "MEE 303: Fluid Mechanics Handout");
+  assert.equal(approvedMeta.alternates?.canonical, "/resources/sub_seo_1");
+
+  const homeLd = buildHomeJsonLd("https://nuesalibrary.fuoye.edu.ng");
+  assert.equal(homeLd["@graph"].length, 2);
+
+  const resLd = buildResourceJsonLd(
+    {
+      id: "sub_seo_1",
+      title: "Fluid Mechanics Handout",
+      courseCode: "MEE 303",
+      department: "Mechanical Engineering",
+      level: "300L",
+      semester: "First Semester",
+      type: "Lecture Note",
+      medium: "PDF",
+    },
+    "https://nuesalibrary.fuoye.edu.ng"
+  );
+  assert.equal(resLd["@graph"].length, 2);
 });
 
 test("AI Study Companion context selection bounds large PDFs, prioritizes current page, and flags scanned docs", async () => {

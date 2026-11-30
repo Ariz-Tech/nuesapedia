@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getApprovedResourcesPaginated, toPublicResource } from "@/lib/db";
 import { DEPARTMENTS, getDepartmentBySlug } from "@/lib/departments";
+import { buildCatalogMetadata, normalizeCatalogCategoryParam } from "@/lib/seo";
 import type { CourseMaterialItem } from "@/lib/saved-client";
 import ResourcesCatalogClient from "./ResourcesCatalogClient";
 
@@ -11,29 +13,6 @@ import ResourcesCatalogClient from "./ResourcesCatalogClient";
 export const revalidate = 60;
 
 const SEMESTERS = ["All Semesters", "First Semester", "Second Semester"];
-const CATEGORIES = [
-  "All Categories",
-  "Lecture Note",
-  "Past Question",
-  "Video Tutorial",
-];
-
-function normalizeCategoryParam(raw?: string): string {
-  if (!raw) return "All Categories";
-  const lower = raw.trim().toLowerCase();
-  if (
-    lower.includes("lecture") ||
-    lower.includes("handout") ||
-    lower.includes("note") ||
-    lower.includes("slide")
-  ) {
-    return "Lecture Note";
-  }
-  if (lower.includes("past")) return "Past Question";
-  if (lower.includes("video")) return "Video Tutorial";
-  const exact = CATEGORIES.find((c) => c.toLowerCase() === lower);
-  return exact || "All Categories";
-}
 
 function firstParam(val: string | string[] | undefined): string | undefined {
   return Array.isArray(val) ? val[0] : val;
@@ -41,6 +20,13 @@ function firstParam(val: string | string[] | undefined): string | undefined {
 
 interface ResourcesPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: ResourcesPageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  return buildCatalogMetadata(sp);
 }
 
 export default async function ResourcesCatalogPage({
@@ -71,7 +57,7 @@ export default async function ResourcesCatalogPage({
       ? rawMedium
       : "ALL";
 
-  const resolvedCategory = normalizeCategoryParam(firstParam(sp.category));
+  const resolvedCategory = normalizeCatalogCategoryParam(firstParam(sp.category));
   const resolvedQuery = firstParam(sp.search) ?? firstParam(sp.q) ?? "";
 
   let initialResources: CourseMaterialItem[] | undefined = undefined;

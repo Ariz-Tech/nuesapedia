@@ -45,26 +45,54 @@ function resolveMetadataBase(): URL {
 
 export const metadata: Metadata = {
   metadataBase: resolveMetadataBase(),
+  applicationName: "The NUESA Library",
   title: {
     default: "The NUESA Library — Digital Faculty Library | FUOYE Engineering",
     template: "%s | The NUESA Library",
   },
   description:
-    "Everything you need to study engineering. Access verified lecture notes, past questions, textbooks, video tutorials, and offline study documents for FUOYE Faculty of Engineering.",
+    "Everything you need to study engineering at Federal University Oye-Ekiti (FUOYE). Access verified lecture notes, past questions, video tutorials, and offline study documents across Civil, Mechanical, Materials & Metallurgical, Agric & Bio-Resources, and Mining Engineering.",
+  keywords: [
+    "FUOYE engineering past questions",
+    "NUESA library FUOYE",
+    "Federal University Oye-Ekiti engineering lecture notes",
+    "FUOYE Civil Engineering course materials",
+    "FUOYE Mechanical Engineering past questions",
+    "FUOYE Materials and Metallurgical Engineering notes",
+    "FUOYE Agric and Bio Resources Engineering",
+    "FUOYE Mining Engineering handouts",
+    "Nigerian engineering lecture notes PDF",
+  ],
+  authors: [{ name: "NUESA FUOYE Faculty of Engineering" }],
+  creator: "NUESA FUOYE",
+  publisher: "Faculty of Engineering, Federal University Oye-Ekiti",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
+    locale: "en_NG",
+    url: "/",
     siteName: "The NUESA Library",
     title: "The NUESA Library — Digital Faculty Library | FUOYE Engineering",
     description:
-      "Centralized digital engineering library for FUOYE Faculty of Engineering students — lecture notes, past questions, video tutorials, and offline study vault.",
-    images: [{ url: "/icons/icon.svg", alt: "The NUESA Library" }],
+      "Centralized digital engineering library for FUOYE Faculty of Engineering students — verified lecture notes, past questions, video tutorials, and offline study vault.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "The NUESA Library",
+      },
+      { url: "/icons/icon.svg", alt: "The NUESA Library" },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "The NUESA Library — Digital Faculty Library | FUOYE Engineering",
     description:
-      "Access verified lecture notes, past questions, and video tutorials for FUOYE Engineering.",
-    images: ["/icons/icon.svg"],
+      "Access verified lecture notes, past questions, and video tutorials for FUOYE Faculty of Engineering.",
+    images: ["/opengraph-image", "/icons/icon.svg"],
   },
   icons: {
     icon: "/icons/icon.svg",

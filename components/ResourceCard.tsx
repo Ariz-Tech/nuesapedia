@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import Link from "next/link";
 import Image from "next/image";
 import {
   Bookmark,
@@ -146,16 +147,27 @@ function ResourceCardComponent({
           {courseMeta.title}
         </div>
 
-        {/* Material Title (opens Reader / Video Player) */}
-        <button
-          type="button"
-          onClick={() => onOpen(item)}
+        {/* Material Title (crawlable link that opens in-page Reader modal on normal left-click) */}
+        <Link
+          href={`/resources/${encodeURIComponent(item.resourceId || item.id)}`}
+          onClick={(e) => {
+            if (
+              e.button === 0 &&
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.shiftKey &&
+              !e.altKey
+            ) {
+              e.preventDefault();
+              onOpen(item);
+            }
+          }}
           className="text-left block w-full cursor-pointer rounded-md"
         >
           <h3 className="text-base sm:text-lg font-bold text-brand-forest group-hover:text-brand-emerald transition-colors leading-snug mb-1.5 line-clamp-2">
             {item.title}
           </h3>
-        </button>
+        </Link>
 
         {item.description && (
           <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 mb-3 leading-relaxed">

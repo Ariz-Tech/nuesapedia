@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getResourceById } from "@/lib/db";
-import { resolveCourseMetadata } from "@/lib/courses";
+import { buildResourceJsonLd, buildResourceMetadata } from "@/lib/seo";
 import type { CourseMaterialItem } from "@/lib/saved-client";
 import ResourceReaderClient from "./ResourceReaderClient";
 
@@ -20,52 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     console.warn(`[generateMetadata] Could not fetch resource ${id} from database:`, err);
   }
 
-  if (!resource || resource.status !== "APPROVED") {
-    return {
-      title: "Course Material — The NUESA Library",
-      description: "Digital faculty library for FUOYE Engineering course materials.",
-    };
-  }
-
-  const courseMeta = resolveCourseMetadata(resource.courseCode, {
-    department: resource.department,
-    level: resource.level,
-    semester: resource.semester,
-  });
-
-  const title = `${resource.courseCode}: ${resource.title} — The NUESA Library`;
-  const description =
-    resource.description ||
-    `${resource.type} for ${resource.courseCode} (${courseMeta.title}), ${resource.department}, ${resource.level}.`;
-
-  const ogImage =
-    resource.medium === "YOUTUBE" && resource.thumbnailUrl
-      ? resource.thumbnailUrl
-      : "/icons/icon.svg";
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: resource.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [ogImage],
-    },
-  };
+  return buildResourceMetadata(resource);
 }
 
 export default async function ResourceReaderPage({ params }: PageProps) {
@@ -102,10 +57,24 @@ export default async function ResourceReaderPage({ params }: PageProps) {
     };
   }
 
+  const resourceJsonLd = initialResource
+    ? buildResourceJsonLd(initialResource)
+    : null;
+
   return (
-    <ResourceReaderClient
-      resourceId={id}
-      initialResource={initialResource}
-    />
+    <>
+      {resourceJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(resourceJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      <ResourceReaderClient
+        resourceId={id}
+        initialResource={initialResource}
+      />
+    </>
   );
 }

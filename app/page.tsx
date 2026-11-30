@@ -8,6 +8,7 @@ import FaqSection from "@/components/FaqSection";
 import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
 import { getApprovedResourcesPaginated } from "@/lib/db";
+import { buildHomeJsonLd } from "@/lib/seo";
 
 // ISR: cache the public landing page for 60s (also invalidated on-demand via revalidateCatalog)
 export const revalidate = 60;
@@ -32,8 +33,16 @@ export default async function Home() {
     initialRecent = undefined;
   }
 
+  const homeJsonLd = buildHomeJsonLd();
+
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA] font-sans antialiased text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Navbar />
 
       <main className="flex-1">
