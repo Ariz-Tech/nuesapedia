@@ -66,7 +66,7 @@ export default function DocumentFallbackPreview({
 
   const [pageNumber, setPageNumber] = useState(Math.max(1, initialPage));
   const [pageInput, setPageInput] = useState(String(Math.max(1, initialPage)));
-  const [lastTargetNonce, setLastTargetNonce] = useState<number | null>(null);
+  const lastTargetNonceRef = useRef<number | null>(null);
   const [zoomScale, setZoomScale] = useState<number>(1);
   const [nightMode, setNightMode] = useState(false);
 
@@ -80,15 +80,16 @@ export default function DocumentFallbackPreview({
 
   // Sync page when parent requests a jump (e.g. clicking [Page N] in AI Study Companion)
   useEffect(() => {
-    if (targetPage && numPages > 0 && targetPage.nonce !== lastTargetNonce) {
+    if (targetPage && numPages > 0 && targetPage.nonce !== lastTargetNonceRef.current) {
       const clamped = Math.min(Math.max(1, targetPage.page), numPages);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLastTargetNonce(targetPage.nonce);
-      setPageNumber(clamped);
-      setPageInput(String(clamped));
-      onPageChangeRef.current?.(clamped, numPages);
+      lastTargetNonceRef.current = targetPage.nonce;
+      queueMicrotask(() => {
+        setPageNumber(clamped);
+        setPageInput(String(clamped));
+        onPageChangeRef.current?.(clamped, numPages);
+      });
     }
-  }, [targetPage, numPages, lastTargetNonce]);
+  }, [targetPage, numPages]);
 
   useEffect(() => {
     onPageChangeRef.current = onPageChange;
