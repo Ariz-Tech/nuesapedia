@@ -37,6 +37,7 @@ import { getFileFormatDisplay } from "@/lib/file-utils";
 import { useTrackedBlobUrl } from "@/lib/hooks/useTrackedBlobUrl";
 import DocumentFallbackPreview from "@/components/DocumentFallbackPreview";
 import PdfViewerLoader from "@/components/PdfViewerLoader";
+import type { PdfPageText } from "@/lib/ai-context";
 
 interface ResourceViewerModalProps {
   material: CourseMaterialItem | null;
@@ -79,7 +80,9 @@ function ResourceViewerModalOpen({
   );
   const [readingPct, setReadingPct] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [targetPage, setTargetPage] = useState<{ page: number; nonce: number } | null>(null);
   const progressTimerRef = useRef<number | null>(null);
+  const pdfTextExtractorRef = useRef<(() => Promise<PdfPageText[]>) | null>(null);
 
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [showReportBar, setShowReportBar] = useState<boolean>(false);
@@ -198,6 +201,16 @@ function ResourceViewerModalOpen({
       }, 900);
     },
     [canonicalId]
+  );
+
+  const handleTextExtractorReady = useCallback(
+    (extractor: (() => Promise<PdfPageText[]>) | null) => {
+      pdfTextExtractorRef.current = extractor;
+      if (!extractor) {
+        setTargetPage(null);
+      }
+    },
+    []
   );
 
   const videoId =
@@ -605,12 +618,21 @@ function ResourceViewerModalOpen({
               ) : pdfSrc &&
                 (() => {
                   const formatInfo = getFileFormatDisplay(material.fileName);
-                  return formatInfo.isPresentation || formatInfo.isWord || formatInfo.isSpreadsheet;
+                  return (
+                    formatInfo.isPresentation ||
+                    formatInfo.isWord ||
+                    formatInfo.isSpreadsheet ||
+                    formatInfo.isText
+                  );
                 })() ? (
                 <DocumentFallbackPreview
                   title={material.title}
                   fileName={material.fileName}
                   fileUrl={pdfSrc}
+                  initialPage={currentPage}
+                  targetPage={targetPage}
+                  onPageChange={handlePageChange}
+                  onTextExtractorReady={handleTextExtractorReady}
                   onDownload={() => downloadMaterial(material, { saveToDevice: true })}
                   compact
                 />
@@ -619,7 +641,9 @@ function ResourceViewerModalOpen({
                   src={pdfSrc}
                   title={material.title}
                   initialPage={currentPage}
+                  targetPage={targetPage}
                   onPageChange={handlePageChange}
+                  onTextExtractorReady={handleTextExtractorReady}
                   compact
                 />
               ) : isOffline ? (

@@ -5,6 +5,7 @@ export const SEMESTERS = ["First Semester", "Second Semester"] as const;
 export type SemesterName = (typeof SEMESTERS)[number];
 
 export const ACADEMIC_SESSIONS = [
+  "2026/2027",
   "2025/2026",
   "2024/2025",
   "2023/2024",

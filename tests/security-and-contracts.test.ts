@@ -945,5 +945,142 @@ test("Moderation queue hydrates contributor identity while public resource proje
   assert.equal("userId" in publicProj, false);
 });
 
+test("In-browser document parser extracts structured content from DOCX, PPTX, XLSX, RTF, and TXT", async () => {
+  const { parseDocumentBytes } = await import("@/lib/document-parser");
+
+  // Helper to build a minimal valid store-mode (compressionMethod = 0) ZIP archive in memory
+  function buildStoredZip(files: Array<{ name: string; content: string }>): Uint8Array {
+    const encoder = new TextEncoder();
+    const localChunks: Uint8Array[] = [];
+    const cdChunks: Uint8Array[] = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = encoder.encode(file.name);
+      const dataBytes = encoder.encode(file.content);
+
+      const localHeader = new Uint8Array(30 + nameBytes.length + dataBytes.length);
+      const lv = new DataView(localHeader.buffer);
+      lv.setUint32(0, 0x04034b50, true); // Local file header signature
+      lv.setUint16(4, 20, true); // Version needed
+      lv.setUint16(8, 0, true); // Compression method: 0 (Stored)
+      lv.setUint32(18, dataBytes.length, true); // Compressed size
+      lv.setUint32(22, dataBytes.length, true); // Uncompressed size
+      lv.setUint16(26, nameBytes.length, true); // File name length
+      localHeader.set(nameBytes, 30);
+      localHeader.set(dataBytes, 30 + nameBytes.length);
+      localChunks.push(localHeader);
+
+      const cdHeader = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cdHeader.buffer);
+      cv.setUint32(0, 0x02014b50, true); // Central directory signature
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(10, 0, true); // Stored
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true); // Local header offset
+      cdHeader.set(nameBytes, 46);
+      cdChunks.push(cdHeader);
+
+      offset += localHeader.length;
+    }
+
+    const cdSize = cdChunks.reduce((sum, c) => sum + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+
+    const totalLen = offset + cdSize + eocd.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const c of localChunks) {
+      out.set(c, pos);
+      pos += c.length;
+    }
+    for (const c of cdChunks) {
+      out.set(c, pos);
+      pos += c.length;
+    }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  // 1. DOCX parsing
+  const docxBytes = buildStoredZip([
+    {
+      name: "word/document.xml",
+      content: `<?xml version="1.0" encoding="UTF-8"?>
+        <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+          <w:body>
+            <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Chapter 1: Thermodynamics</w:t></w:r></w:p>
+            <w:p><w:r><w:t>First law of thermodynamics energy conservation.</w:t></w:r></w:p>
+          </w:body>
+        </w:document>`,
+    },
+  ]);
+  const parsedDocx = await parseDocumentBytes(docxBytes, "lecture1.docx");
+  assert.equal(parsedDocx.kind, "word");
+  assert.equal(parsedDocx.pages.length, 1);
+  assert.match(parsedDocx.pages[0].plainText, /Chapter 1: Thermodynamics/);
+  assert.match(parsedDocx.pages[0].plainText, /First law of thermodynamics/);
+
+  // 2. PPTX parsing
+  const pptxBytes = buildStoredZip([
+    {
+      name: "ppt/slides/slide1.xml",
+      content: `<?xml version="1.0" encoding="UTF-8"?>
+        <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+          <p:cSld><p:spTree>
+            <p:sp><p:nvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>Fluid Mechanics Intro</a:t></a:r></a:p></p:txBody></p:sp>
+            <p:sp><p:txBody><a:p><a:r><a:t>Bernoulli equation and applications</a:t></a:r></a:p></p:txBody></p:sp>
+          </p:spTree></p:cSld>
+        </p:sld>`,
+    },
+  ]);
+  const parsedPptx = await parseDocumentBytes(pptxBytes, "slides.pptx");
+  assert.equal(parsedPptx.kind, "presentation");
+  assert.equal(parsedPptx.pages.length, 1);
+  assert.equal(parsedPptx.pages[0].title, "Fluid Mechanics Intro");
+  assert.match(parsedPptx.pages[0].plainText, /Bernoulli equation/);
+
+  // 3. XLSX parsing
+  const xlsxBytes = buildStoredZip([
+    {
+      name: "xl/sharedStrings.xml",
+      content: `<sst><si><t>Student</t></si><si><t>Score</t></si></sst>`,
+    },
+    {
+      name: "xl/workbook.xml",
+      content: `<workbook><sheets><sheet name="Results" sheetId="1"/></sheets></workbook>`,
+    },
+    {
+      name: "xl/worksheets/sheet1.xml",
+      content: `<worksheet><sheetData><row><c t="s"><v>0</v></c><c t="s"><v>1</v></c></row><row><c t="inlineStr"><is><t>Adaeze</t></is></c><c><v>95</v></c></row></sheetData></worksheet>`,
+    },
+  ]);
+  const parsedXlsx = await parseDocumentBytes(xlsxBytes, "grades.xlsx");
+  assert.equal(parsedXlsx.kind, "spreadsheet");
+  assert.equal(parsedXlsx.pages[0].title, "Results");
+  assert.match(parsedXlsx.pages[0].plainText, /Adaeze \| 95/);
+
+  // 4. TXT & RTF parsing
+  const txtBytes = new TextEncoder().encode("# Lecture Summary\n- Point A\n- Point B");
+  const parsedTxt = await parseDocumentBytes(txtBytes, "notes.txt");
+  assert.equal(parsedTxt.kind, "text");
+  assert.match(parsedTxt.pages[0].plainText, /Lecture Summary/);
+
+  const rtfBytes = new TextEncoder().encode("{\\rtf1\\ansi Engineering Mechanics\\par Statics and Dynamics}");
+  const parsedRtf = await parseDocumentBytes(rtfBytes, "handout.rtf");
+  assert.equal(parsedRtf.kind, "word");
+  assert.match(parsedRtf.pages[0].plainText, /Engineering Mechanics/);
+});
+
+
 
 

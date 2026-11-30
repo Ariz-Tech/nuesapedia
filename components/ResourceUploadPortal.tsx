@@ -38,7 +38,7 @@ const PDF_CATEGORIES = [
 const VIDEO_CATEGORY = "Video Tutorial";
 
 const SEMESTERS = ["First Semester", "Second Semester"];
-const SESSIONS = ["2025/2026", "2024/2025", "2023/2024", "2022/2023", "2021/2022", "Older"];
+const SESSIONS = ["2026/2027", "2025/2026", "2024/2025", "2023/2024", "2022/2023", "2021/2022", "Older"];
 
 // Re-export canonical YouTube ID extractor for backwards compatibility
 export { extractYouTubeId };

@@ -79,7 +79,7 @@ export function normalizeMaterial(
     department: raw.department || "General Engineering",
     level: raw.level || "100L",
     semester: raw.semester || "First Semester",
-    sessionYear: raw.sessionYear || "2025/2026",
+    sessionYear: raw.sessionYear || "2026/2027",
     type: raw.type || "Lecture Notes",
     medium: video ? "YOUTUBE" : "PDF",
     fileUrl: video

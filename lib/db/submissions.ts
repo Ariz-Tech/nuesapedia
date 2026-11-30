@@ -83,7 +83,7 @@ export function mapSubmissionRow(row: Record<string, unknown>): DbSubmission {
       ? String(row.session_year)
       : row.sessionYear
         ? String(row.sessionYear)
-        : "2025/2026",
+        : "2026/2027",
     type: String(row.type ?? "Lecture Note"),
     medium,
     description: row.description ? String(row.description) : undefined,
@@ -284,7 +284,7 @@ export async function createSubmission(data: {
     department: data.department,
     level: data.level,
     semester: data.semester,
-    sessionYear: data.sessionYear || "2025/2026",
+    sessionYear: data.sessionYear || "2026/2027",
     type: data.type,
     medium: data.medium,
     description: data.description,

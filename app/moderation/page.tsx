@@ -1140,19 +1140,27 @@ export default function ModerationPortalPage() {
                     {/* Bottom Action Footer */}
                     <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                       {/* Inspect File Link */}
-                      <a
-                        href={
-                          sub.medium === "PDF"
-                            ? `/api/resources/${encodeURIComponent(sub.id)}/view`
-                            : sub.youtubeUrl || sub.fileUrl
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00875A] hover:text-[#00734c] transition-colors"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Inspect {sub.medium === "PDF" ? "Document" : "Video"}</span>
-                      </a>
+                      {sub.medium === "PDF" ? (
+                        <Link
+                          href={`/resources/${encodeURIComponent(sub.id)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00875A] hover:text-[#00734c] transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Inspect Document</span>
+                        </Link>
+                      ) : (
+                        <a
+                          href={sub.youtubeUrl || sub.fileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00875A] hover:text-[#00734c] transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>Inspect Video</span>
+                        </a>
+                      )}
 
                       {/* Direct Card Actions (Approve / Reject) */}
                       <div className="flex items-center gap-2">

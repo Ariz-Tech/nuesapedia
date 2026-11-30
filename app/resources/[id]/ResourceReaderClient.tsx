@@ -312,8 +312,11 @@ export default function ResourceReaderClient({
   const pdfSrc = offlineBlobUrl || (!isOffline ? onlinePdfViewUrl : undefined);
   const formatInfo = getFileFormatDisplay(resource.fileName);
   const isOfficeFallback =
-    formatInfo.isPresentation || formatInfo.isWord || formatInfo.isSpreadsheet;
-  const showAiStudyCompanion = !isVideo && !isOfficeFallback;
+    formatInfo.isPresentation ||
+    formatInfo.isWord ||
+    formatInfo.isSpreadsheet ||
+    formatInfo.isText;
+  const showAiStudyCompanion = !isVideo;
   const courseMeta = resolveCourseMetadata(resource.courseCode, {
     department: resource.department,
     level: resource.level,
@@ -679,17 +682,28 @@ export default function ResourceReaderClient({
                 {pdfSrc && (
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <span className="sm:hidden text-[11px] font-medium text-emerald-900 bg-emerald-50 border border-emerald-100 px-3 py-1.5 rounded-xl">
-                      Mobile tip: tap <strong>Open Fullscreen</strong> for smooth multi-page viewing.
+                      Mobile tip: tap <strong>{isOfficeFallback ? "Download File" : "Open Fullscreen"}</strong> for smooth multi-page viewing.
                     </span>
-                    <a
-                      href={pdfSrc}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ml-auto px-3 py-1.5 rounded-xl bg-[#0C3B2E] text-white hover:bg-[#0A251D] text-xs font-semibold inline-flex items-center gap-1.5"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                      <span>Open Fullscreen</span>
-                    </a>
+                    {isOfficeFallback ? (
+                      <button
+                        type="button"
+                        onClick={() => downloadMaterial(resource, { saveToDevice: true })}
+                        className="ml-auto px-3 py-1.5 rounded-xl bg-[#0C3B2E] text-white hover:bg-[#0A251D] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Download {formatInfo.extension}</span>
+                      </button>
+                    ) : (
+                      <a
+                        href={pdfSrc}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-auto px-3 py-1.5 rounded-xl bg-[#0C3B2E] text-white hover:bg-[#0A251D] text-xs font-semibold inline-flex items-center gap-1.5"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Open Fullscreen</span>
+                      </a>
+                    )}
                   </div>
                 )}
 
@@ -699,6 +713,10 @@ export default function ResourceReaderClient({
                       title={resource.title}
                       fileName={resource.fileName}
                       fileUrl={pdfSrc}
+                      initialPage={currentPage}
+                      targetPage={targetPage}
+                      onPageChange={handlePageChange}
+                      onTextExtractorReady={handleTextExtractorReady}
                       onDownload={() => downloadMaterial(resource, { saveToDevice: true })}
                     />
                   ) : pdfSrc ? (
