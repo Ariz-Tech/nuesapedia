@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import Link from "next/link";
 import {
   X,
   Bookmark,
@@ -431,18 +432,15 @@ function ResourceViewerModalOpen({
               </a>
             )}
 
-            {!isVideo && pdfSrc && (
-              <a
-                href={pdfSrc}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
-                title="Open document in new tab"
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Full Tab</span>
-              </a>
-            )}
+            <Link
+              href={`/resources/${encodeURIComponent(canonicalId)}`}
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+              title="Open dedicated resource reader page"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Full Page</span>
+            </Link>
 
             {!isOffline && (
               <button
@@ -531,17 +529,16 @@ function ResourceViewerModalOpen({
         {!isVideo && pdfSrc && (
           <div className="sm:hidden px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 shrink-0">
             <span className="text-[11px] font-medium text-emerald-900">
-              On mobile? Open document directly for smooth multi-page reading.
+              On mobile? Open full reader page for smooth multi-page reading.
             </span>
-            <a
-              href={pdfSrc}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={`/resources/${encodeURIComponent(canonicalId)}`}
+              onClick={onClose}
               className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#00875A] text-white text-[11px] font-bold"
             >
-              <span>Open Document</span>
+              <span>Full Page</span>
               <ExternalLink className="w-3 h-3" />
-            </a>
+            </Link>
           </div>
         )}
 
